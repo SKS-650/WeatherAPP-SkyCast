@@ -12,7 +12,7 @@ const features = [
 export default function About() {
   const reduceMotion = useReducedMotion();
   return <>
-    <Helmet><title>About SkyCast — Weather, made clear</title><meta name="description" content="Learn about SkyCast, its live Open-Meteo forecasts, and the tools behind a clearer look at the weather." /></Helmet>
+    <Helmet><title>About SkyCast — Weather, made clear</title><meta name="description" content="Learn about SkyCast, its live Open-Meteo forecasts, and the tools behind a clearer look at the weather." /><meta property="og:type" content="website" /><meta property="og:title" content="About SkyCast — Weather, made clear" /><meta property="og:description" content="Learn about SkyCast and its live Open-Meteo forecast experience." /><meta property="og:url" content="https://skycast-weather.vercel.app/about" /><meta name="twitter:card" content="summary" /><meta name="twitter:title" content="About SkyCast — Weather, made clear" /><meta name="twitter:description" content="Learn about SkyCast and its live Open-Meteo forecast experience." /><link rel="canonical" href="https://skycast-weather.vercel.app/about" /></Helmet>
     <div className="page-wrap about-page">
       <motion.section className="about-hero" initial={{ opacity: 0, y: reduceMotion ? 0 : 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reduceMotion ? .15 : .45 }}>
         <div className="about-orbit"><span className="orbit-ring orbit-one" /><span className="orbit-ring orbit-two" /><span className="orbit-sun"><CloudSun size={48} strokeWidth={1.25} /></span><span className="orbit-dot">✦</span></div>
