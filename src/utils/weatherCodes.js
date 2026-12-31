@@ -32,16 +32,17 @@ const conditionMap = {
 };
 
 export function getCondition(code, isDay = true) {
-  const [name, description] = conditionMap[code] ?? ['Conditions unavailable', 'Current condition details are unavailable'];
-  const rainy = [51,53,55,56,57,61,63,65,66,67,80,81,82].includes(code);
-  const drizzle = [51,53,55,56,57].includes(code);
-  const snowy = [71,73,75,77,85,86].includes(code);
-  const stormy = [95,96,99].includes(code);
-  const foggy = [45,48].includes(code);
-  const clear = code <= 1;
-  const Icon = clear ? (isDay ? Sun : Moon) : stormy ? CloudLightning : snowy ? CloudSnow : drizzle ? CloudDrizzle : rainy ? CloudRain : foggy ? CloudFog : code === 2 ? CloudSun : code === 3 ? Cloud : Cloud;
-  const theme = stormy ? 'storm' : snowy ? 'snow' : rainy ? 'rain' : foggy || code === 3 ? 'cloudy' : clear && !isDay ? 'night' : clear ? 'sunny' : 'partly';
+  const weatherCode = code == null || (typeof code === 'string' && code.trim() === '') || !Number.isFinite(Number(code)) ? null : Number(code);
+  const [name, description] = conditionMap[weatherCode] ?? ['Conditions unavailable', 'Current condition details are unavailable'];
+  const rainy = [51,53,55,56,57,61,63,65,66,67,80,81,82].includes(weatherCode);
+  const drizzle = [51,53,55,56,57].includes(weatherCode);
+  const snowy = [71,73,75,77,85,86].includes(weatherCode);
+  const stormy = [95,96,99].includes(weatherCode);
+  const foggy = [45,48].includes(weatherCode);
+  const clear = weatherCode != null && weatherCode <= 1;
+  const Icon = clear ? (isDay ? Sun : Moon) : stormy ? CloudLightning : snowy ? CloudSnow : drizzle ? CloudDrizzle : rainy ? CloudRain : foggy ? CloudFog : weatherCode === 2 ? CloudSun : Cloud;
+  const theme = stormy ? 'storm' : snowy ? 'snow' : rainy ? 'rain' : foggy || weatherCode === 3 ? 'cloudy' : clear && !isDay ? 'night' : clear ? 'sunny' : 'partly';
   return { name, description, Icon, theme };
 }
 
-export const compass = (degrees) => degrees == null || degrees === '' || !Number.isFinite(Number(degrees)) ? '—' : ['N','NE','E','SE','S','SW','W','NW'][Math.round(((Number(degrees) % 360) + 360) % 360 / 45) % 8];
+export const compass = (degrees) => degrees == null || (typeof degrees === 'string' && degrees.trim() === '') || !Number.isFinite(Number(degrees)) ? '—' : ['N','NE','E','SE','S','SW','W','NW'][Math.round(((Number(degrees) % 360) + 360) % 360 / 45) % 8];
