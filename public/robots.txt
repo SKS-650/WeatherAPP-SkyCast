@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://skycast-weather.vercel.app/sitemap.xml
