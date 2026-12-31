@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { getWeather } from '../services/weatherApi';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 import { isPlaceList, isValidPlace, samePlace } from '../utils/place';
@@ -17,38 +17,62 @@ export function WeatherProvider({ children }) {
   const [error, setError] = useState('');
   const [lastUpdated, setLastUpdated] = useState(null);
   const [refreshToken, setRefreshToken] = useState(0);
+  const requestSequence = useRef(0);
+  const activeRequest = useRef(null);
+  const placeIntent = useRef(0);
+  const forceNextRequest = useRef(false);
 
-  const refresh = useCallback(() => setRefreshToken((v) => v + 1), []);
+  const refresh = useCallback(() => {
+    requestSequence.current += 1;
+    activeRequest.current?.abort();
+    forceNextRequest.current = true;
+    setLoading(true);
+    setError('');
+    setRefreshToken((v) => v + 1);
+  }, []);
   useEffect(() => {
     const timer = setInterval(refresh, 10 * 60 * 1000);
     return () => clearInterval(timer);
   }, [refresh]);
   useEffect(() => {
     const controller = new AbortController();
+    const requestId = ++requestSequence.current;
+    activeRequest.current = controller;
+    const force = forceNextRequest.current;
+    forceNextRequest.current = false;
     let alive = true;
-    setWeather(null);
     setLoading(true); setError('');
-    getWeather(place, controller.signal, refreshToken > 0)
-      .then((data) => { if (alive) { setWeather(data); setLastUpdated(new Date()); } })
-      .catch((err) => { if (alive && err.name !== 'AbortError') setError(err.message || 'Could not load weather. Check your connection and retry.'); })
-      .finally(() => { if (alive) setLoading(false); });
-    return () => { alive = false; controller.abort(); };
+    getWeather(place, controller.signal, force)
+      .then((data) => { if (alive && requestId === requestSequence.current) { setWeather(data); setLastUpdated(new Date()); } })
+      .catch((err) => { if (alive && requestId === requestSequence.current && err.name !== 'AbortError') setError(err.message || 'Could not load weather. Check your connection and retry.'); })
+      .finally(() => { if (alive && requestId === requestSequence.current) setLoading(false); });
+    return () => {
+      alive = false;
+      controller.abort();
+      if (activeRequest.current === controller) activeRequest.current = null;
+    };
   }, [place, refreshToken]);
 
+  const beginLocationRequest = useCallback(() => ++placeIntent.current, []);
+  const isLocationRequestCurrent = useCallback((requestId) => requestId === placeIntent.current, []);
   const selectPlace = useCallback((next) => {
     if (!isValidPlace(next)) { setError('This location has invalid coordinates. Search for another city.'); return; }
+    placeIntent.current += 1;
+    if (next === place) return;
+    requestSequence.current += 1;
+    activeRequest.current?.abort();
     setWeather(null);
     setError('');
     setLoading(true);
     setPlace(next);
-  }, [setPlace]);
+  }, [place, setPlace]);
   const toggleFavorite = useCallback((candidate) => {
     setFavorites((items) => items.some((item) => samePlace(item, candidate))
       ? items.filter((item) => !samePlace(item, candidate))
       : [...items, candidate]);
   }, [setFavorites]);
   const isFavorite = favorites.some((item) => samePlace(item, place));
-  const value = useMemo(() => ({ place, selectPlace, weather, loading, error, refresh, lastUpdated, unit, setUnit, speedUnit, setSpeedUnit, theme, setTheme, favorites, toggleFavorite, isFavorite }), [place, selectPlace, weather, loading, error, refresh, lastUpdated, unit, setUnit, speedUnit, setSpeedUnit, theme, setTheme, favorites, toggleFavorite, isFavorite]);
+  const value = useMemo(() => ({ place, selectPlace, beginLocationRequest, isLocationRequestCurrent, weather, loading, error, refresh, lastUpdated, unit, setUnit, speedUnit, setSpeedUnit, theme, setTheme, favorites, toggleFavorite, isFavorite }), [place, selectPlace, beginLocationRequest, isLocationRequestCurrent, weather, loading, error, refresh, lastUpdated, unit, setUnit, speedUnit, setSpeedUnit, theme, setTheme, favorites, toggleFavorite, isFavorite]);
   return <WeatherContext.Provider value={value}>{children}</WeatherContext.Provider>;
 }
 
