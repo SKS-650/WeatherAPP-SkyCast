@@ -1,8 +1,8 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { useEffect, useState } from 'react';
-import { format } from 'date-fns';
 import { Heart, MapPin, RefreshCw } from 'lucide-react';
 import { getCondition } from '../../utils/weatherCodes';
+import { formatLocalDate, formatLocalTime, resolveTimeZone } from '../../utils/time';
 import { formatTemp } from '../../utils/units';
 import AnimatedTemperature from '../ui/AnimatedTemperature';
 import { useWeather } from '../../context/WeatherContext';
@@ -18,18 +18,18 @@ export default function CurrentWeather() {
   const daily = weather.daily;
   const dayMax = daily.temperature_2m_max[0];
   const dayMin = daily.temperature_2m_min[0];
-  const condition = getCondition(current.weather_code, Boolean(current.is_day));
-  const updated = lastUpdated ? format(lastUpdated, 'h:mm a') : '';
-  const timezone = weather.timezone || place.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone;
-  const localDate = new Intl.DateTimeFormat('en', { weekday: 'long', month: 'long', day: 'numeric', timeZone: timezone }).format(clock);
-  const localTime = new Intl.DateTimeFormat('en', { hour: 'numeric', minute: '2-digit', timeZone: timezone }).format(clock);
+  const condition = getCondition(current.weather_code, current.is_day == null ? true : Boolean(current.is_day));
+  const timezone = resolveTimeZone(weather.timezone, place.timezone);
+  const updated = lastUpdated ? formatLocalTime(lastUpdated, timezone) : '';
+  const localDate = formatLocalDate(clock, timezone, { weekday: 'long', month: 'long', day: 'numeric' });
+  const localTime = formatLocalTime(clock, timezone);
   return <motion.section className={`current-card theme-${condition.theme}`} initial={{ opacity: 0, y: reduceMotion ? 0 : 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reduceMotion ? .16 : .48 }} aria-label="Current weather">
     <WeatherBackground theme={condition.theme} />
     <div className="current-content"><span className="sr-only">Current weather for {place.name}</span>
       <div className="current-heading">
         <div>
           <div className="eyebrow"><MapPin size={14} /> CURRENT LOCATION</div>
-          <h1>{place.name}<span className="place-country">{place.country}</span></h1>
+          <h2>{place.name}<span className="place-country">{place.country}</span></h2>
           <p className="current-date">{localDate} <span className="date-dot">·</span> {localTime} local time</p>
         </div>
         <div className="hero-actions">
