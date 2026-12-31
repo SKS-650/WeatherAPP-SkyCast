@@ -1,11 +1,17 @@
-export const tempValue = (value, unit) => {
+const asNumber = (value) => {
+  if (value == null || (typeof value === 'string' && value.trim() === '')) return null;
   const numeric = Number(value);
-  if (value == null || !Number.isFinite(numeric)) return null;
+  return Number.isFinite(numeric) ? numeric : null;
+};
+
+export const tempValue = (value, unit) => {
+  const numeric = asNumber(value);
+  if (numeric == null) return null;
   return unit === 'F' ? numeric * 9 / 5 + 32 : numeric;
 };
 export const speedValue = (value, unit) => {
-  const numeric = Number(value);
-  if (value == null || !Number.isFinite(numeric)) return null;
+  const numeric = asNumber(value);
+  if (numeric == null) return null;
   return unit === 'mph' ? numeric * 0.621371 : numeric;
 };
 export const formatTemp = (value, unit) => {
@@ -16,5 +22,11 @@ export const formatSpeed = (value, unit) => {
   const converted = speedValue(value, unit);
   return converted == null ? '—' : `${Math.round(converted)}`;
 };
-export const formatNumber = (value, digits = 0) => value == null || !Number.isFinite(Number(value)) ? '—' : Number(value).toFixed(digits);
-export const formatPercent = (value) => value == null || !Number.isFinite(Number(value)) ? '—' : `${Math.round(Number(value))}%`;
+export const formatNumber = (value, digits = 0) => {
+  const numeric = asNumber(value);
+  return numeric == null ? '—' : numeric.toFixed(digits);
+};
+export const formatPercent = (value) => {
+  const numeric = asNumber(value);
+  return numeric == null ? '—' : `${Math.round(numeric)}%`;
+};
