@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { formatTemp } from '../../utils/units';
+import { formatPercent, formatTemp } from '../../utils/units';
 import { getCondition } from '../../utils/weatherCodes';
 import { useWeather } from '../../context/WeatherContext';
 
@@ -20,7 +20,7 @@ export default function HourlyForecast() {
     <div className="section-heading"><div><span className="section-kicker">THE NEXT 24 HOURS</span><h2 id="hourly-title">Hourly forecast</h2></div><div className="rail-controls"><button aria-label="Scroll hourly forecast left" onClick={() => scroll(-1)}><ChevronLeft size={18} /></button><button aria-label="Scroll hourly forecast right" onClick={() => scroll(1)}><ChevronRight size={18} /></button></div></div>
     <div className="hourly-rail" ref={rail} tabIndex="0" aria-label="Hourly weather forecast">
       {hours.map(({ time, index }, itemIndex) => {
-        const condition = getCondition(weather.hourly.weather_code[index], Boolean(weather.hourly.is_day[index]));
+        const condition = getCondition(weather.hourly.weather_code[index], weather.hourly.is_day[index] == null ? true : Boolean(weather.hourly.is_day[index]));
         const Icon = condition.Icon;
         const current = itemIndex === 0;
         return <motion.article className={`hour-card ${current ? 'hour-current' : ''}`} key={time}
@@ -32,8 +32,8 @@ export default function HourlyForecast() {
         >
           <span className="hour-time">{current ? 'Now' : hourLabel(time)}</span><Icon size={21} className={`hour-weather-icon icon-${condition.theme}`} strokeWidth={1.7} />
           <strong className="hour-temp">{formatTemp(weather.hourly.temperature_2m[index], unit)}</strong>
-          <span className="hour-rain">{weather.hourly.precipitation_probability[index] ?? 0}% <i>rain</i></span>
-          <span className="hour-temp-mark" style={{ '--temp': `${Math.max(13, Math.min(92, (weather.hourly.temperature_2m[index] + 15) * 2.2))}%` }} />
+          <span className="hour-rain">{formatPercent(weather.hourly.precipitation_probability[index])} <i>rain</i></span>
+          <span className="hour-temp-mark" style={{ '--temp': weather.hourly.temperature_2m[index] == null || !Number.isFinite(Number(weather.hourly.temperature_2m[index])) ? '50%' : `${Math.max(13, Math.min(92, (Number(weather.hourly.temperature_2m[index]) + 15) * 2.2))}%` }} />
         </motion.article>;
       })}
     </div>
