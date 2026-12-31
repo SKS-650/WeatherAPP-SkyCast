@@ -17,8 +17,9 @@ export default function App() {
   const reduceMotion = useReducedMotion();
   useEffect(() => { window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' }); }, [location.pathname, reduceMotion]);
   return <div className="app-shell" data-theme={theme}>
+    <a className="skip-link" href="#main-content">Skip to content</a>
     <Navbar />
-    <main className="main-content">
+    <main className="main-content" id="main-content" tabIndex={-1}>
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
           className="route-motion"
