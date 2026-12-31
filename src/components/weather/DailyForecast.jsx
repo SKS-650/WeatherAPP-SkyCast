@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ChevronDown, Droplets, Wind } from 'lucide-react';
 import { getCondition } from '../../utils/weatherCodes';
-import { formatTemp, formatSpeed } from '../../utils/units';
+import { formatPercent, formatTemp, formatSpeed } from '../../utils/units';
 import { useWeather } from '../../context/WeatherContext';
 
 const dateObj = (date) => new Date(`${date}T12:00:00Z`);
@@ -22,7 +22,7 @@ export default function DailyForecast({ compact = false }) {
           <span className="daily-day"><strong>{day}</strong><small>{new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(dateObj(date))}</small></span>
           <Icon className={`daily-icon icon-${condition.theme}`} size={22} strokeWidth={1.7} />
           <span className="daily-condition">{condition.name}</span>
-          <span className="daily-rain"><Droplets size={13} />{weather.daily.precipitation_probability_max[i] ?? 0}%</span>
+          <span className="daily-rain"><Droplets size={13} />{formatPercent(weather.daily.precipitation_probability_max[i])}</span>
           <span className="daily-temps"><strong>{formatTemp(weather.daily.temperature_2m_max[i], unit)}</strong><span>{formatTemp(weather.daily.temperature_2m_min[i], unit)}</span></span>
           <ChevronDown size={16} className="daily-chevron" />
         </button>
