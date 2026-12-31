@@ -7,8 +7,7 @@
 *A calm, adaptive weather dashboard that turns live forecasts into a thoughtful daily experience.*
 
 [![React](https://img.shields.io/badge/React-18.3-61dafb?style=flat-square&logo=react&logoColor=white)](https://react.dev)
-[![Vite](https://img.shields.io/badge/Vite-7.1-646cff?style=flat-square&logo=vite&logoColor=white)](https://vite.dev)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind-4.2-38bdf8?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
+[![Vite](https://img.shields.io/badge/Vite-8.4-646cff?style=flat-square&logo=vite&logoColor=white)](https://vite.dev)
 [![Framer Motion](https://img.shields.io/badge/Framer_Motion-12-ff0055?style=flat-square&logo=framer&logoColor=white)](https://www.framer.com/motion/)
 [![Open-Meteo](https://img.shields.io/badge/Open--Meteo-Free_API-00b4d8?style=flat-square)](https://open-meteo.com)
 [![License](https://img.shields.io/badge/License-Private-lightgrey?style=flat-square)]()
@@ -338,7 +337,7 @@ All transitions use **Framer Motion** with `useReducedMotion()` support — user
 | Layer | Library | Version | Purpose |
 |---|---|---|---|
 | ⚛️ UI framework | React | 18.3 | Component model and rendering |
-| ⚡ Build tool | Vite | 7.1 | Dev server, HMR, production build |
+| ⚡ Build tool | Vite | 8.4 | Dev server, HMR, production build |
 | 🗺️ Routing | React Router DOM | 7.18 | SPA client-side navigation |
 | 🎞️ Animation | Framer Motion | 12 | Transitions, springs, reduced-motion |
 | 📊 Charts | Recharts | 2.15 | Area charts for forecast trends |
