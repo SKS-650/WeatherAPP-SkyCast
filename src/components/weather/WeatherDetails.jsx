@@ -1,7 +1,7 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { Droplets, Wind, Compass, Gauge, Sun, Eye, Thermometer, Cloud } from 'lucide-react';
 import { compass } from '../../utils/weatherCodes';
-import { formatNumber, formatSpeed, speedValue } from '../../utils/units';
+import { formatNumber, formatSpeed } from '../../utils/units';
 import { useWeather } from '../../context/WeatherContext';
 
 const details = [
@@ -24,14 +24,15 @@ export default function WeatherDetails() {
   let i = hourly.time.findIndex((time) => time.slice(0, 13) === key);
   if (i < 0) i = 0;
   const uv = hourly.uv_index[i] ?? daily.uv_index_max[0];
+  const uvLevel = uv == null ? 'Unavailable' : Number(uv) >= 8 ? 'Very high' : Number(uv) >= 6 ? 'High' : Number(uv) >= 3 ? 'Moderate' : 'Low';
   const values = {
     humidity: [formatNumber(current.relative_humidity_2m), '%'],
     wind: [formatSpeed(current.wind_speed_10m, speedUnit), speedUnit],
-    direction: [compass(current.wind_direction_10m), `${Math.round(current.wind_direction_10m)}°`],
+    direction: [compass(current.wind_direction_10m), current.wind_direction_10m == null || !Number.isFinite(Number(current.wind_direction_10m)) ? '' : `${Math.round(current.wind_direction_10m)}°`],
     pressure: [formatNumber(current.pressure_msl), 'hPa'],
-    uv: [formatNumber(uv, 1), Number(uv) >= 8 ? 'Very high' : Number(uv) >= 6 ? 'High' : Number(uv) >= 3 ? 'Moderate' : 'Low'],
-    visibility: [formatNumber((hourly.visibility[i] ?? 0) / 1000, 1), 'km'],
-    dew: [formatNumber(unit === 'F' ? hourly.dew_point_2m[i] * 9 / 5 + 32 : hourly.dew_point_2m[i]), `°${unit}`],
+    uv: [formatNumber(uv, 1), uvLevel],
+    visibility: [formatNumber(hourly.visibility[i] == null ? null : hourly.visibility[i] / 1000, 1), 'km'],
+    dew: [formatNumber(hourly.dew_point_2m[i] == null ? null : unit === 'F' ? hourly.dew_point_2m[i] * 9 / 5 + 32 : hourly.dew_point_2m[i]), `°${unit}`],
     cloud: [formatNumber(current.cloud_cover), '%'],
   };
   return <section className="section-block" aria-labelledby="details-title">
