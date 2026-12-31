@@ -1,8 +1,9 @@
 import { useEffect } from 'react';
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'framer-motion';
+import { tempValue } from '../../utils/units';
 
 export default function AnimatedTemperature({ value, unit, className }) {
-  const target = value == null ? null : unit === 'F' ? value * 9 / 5 + 32 : value;
+  const target = tempValue(value, unit);
   const reduceMotion = useReducedMotion();
   const base = useMotionValue(target ?? 0);
   const spring = useSpring(base, { stiffness: 125, damping: 23, mass: .7, skipInitialAnimation: true });
