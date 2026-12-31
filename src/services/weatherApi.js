@@ -7,6 +7,8 @@ const REQUEST_TIMEOUT_MS = 15_000;
 const requiredCurrent = ['temperature_2m', 'relative_humidity_2m', 'apparent_temperature', 'is_day', 'weather_code', 'cloud_cover', 'pressure_msl', 'wind_speed_10m', 'wind_direction_10m'];
 const requiredHourly = ['temperature_2m', 'relative_humidity_2m', 'dew_point_2m', 'precipitation_probability', 'weather_code', 'is_day', 'visibility', 'wind_speed_10m', 'wind_direction_10m', 'uv_index', 'cloud_cover'];
 const requiredDaily = ['weather_code', 'temperature_2m_max', 'temperature_2m_min', 'sunrise', 'sunset', 'uv_index_max', 'precipitation_probability_max', 'wind_speed_10m_max'];
+const isHour = (value) => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value);
+const isDate = (value) => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
 
 async function fetchJson(url, signal) {
   const controller = new AbortController();
@@ -46,11 +48,11 @@ async function fetchJson(url, signal) {
 }
 
 function validateForecast(data) {
-  if (!data.current || typeof data.current.time !== 'string' || !requiredCurrent.every((key) => Object.hasOwn(data.current, key))) return false;
+  if (!data.current || !isHour(data.current.time) || !requiredCurrent.every((key) => Object.hasOwn(data.current, key))) return false;
   if (typeof data.timezone !== 'string' || !data.timezone) return false;
   try { new Intl.DateTimeFormat('en', { timeZone: data.timezone }); } catch { return false; }
-  if (!Array.isArray(data.hourly?.time) || !requiredHourly.every((key) => Array.isArray(data.hourly[key]) && data.hourly[key].length === data.hourly.time.length)) return false;
-  if (!Array.isArray(data.daily?.time) || data.daily.time.length < 1 || !requiredDaily.every((key) => Array.isArray(data.daily[key]) && data.daily[key].length === data.daily.time.length)) return false;
+  if (!Array.isArray(data.hourly?.time) || data.hourly.time.length < 1 || !data.hourly.time.every(isHour) || !requiredHourly.every((key) => Array.isArray(data.hourly[key]) && data.hourly[key].length === data.hourly.time.length)) return false;
+  if (!Array.isArray(data.daily?.time) || data.daily.time.length < 1 || !data.daily.time.every(isDate) || !requiredDaily.every((key) => Array.isArray(data.daily[key]) && data.daily[key].length === data.daily.time.length)) return false;
   return true;
 }
 
@@ -59,7 +61,7 @@ export async function searchCities(query, signal) {
   if (trimmed.length < 2) return [];
   const params = new URLSearchParams({ name: trimmed, count: '7', language: 'en', format: 'json' });
   const data = await fetchJson(`${GEO}?${params}`, signal);
-  return (Array.isArray(data.results) ? data.results : []).filter((city) => Number.isFinite(city.latitude) && Number.isFinite(city.longitude)).map((city) => ({
+  return (Array.isArray(data.results) ? data.results : []).filter((city) => typeof city.name === 'string' && city.name.trim() && Number.isFinite(city.latitude) && Number.isFinite(city.longitude)).map((city) => ({
     id: `${city.id ?? city.latitude + ',' + city.longitude}`,
     name: city.name,
     country: city.country ?? '',
@@ -77,8 +79,8 @@ export async function reverseLabel(latitude, longitude) {
 }
 
 export async function getWeather(place, signal, force = false) {
-  const latitude = Number(place?.latitude);
-  const longitude = Number(place?.longitude);
+  const latitude = place?.latitude;
+  const longitude = place?.longitude;
   if (!Number.isFinite(latitude) || latitude < -90 || latitude > 90 || !Number.isFinite(longitude) || longitude < -180 || longitude > 180) {
     throw new Error('This location has invalid coordinates. Search for another city.');
   }
