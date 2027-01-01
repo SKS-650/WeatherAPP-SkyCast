@@ -1,6 +1,8 @@
 const BASE = 'https://api.open-meteo.com/v1/forecast';
+const AIR_QUALITY = 'https://air-quality-api.open-meteo.com/v1/air-quality';
 const GEO = 'https://geocoding-api.open-meteo.com/v1/search';
 const cache = new Map();
+const airQualityCache = new Map();
 const CACHE_LIMIT = 48;
 const REQUEST_TIMEOUT_MS = 15_000;
 
@@ -105,4 +107,48 @@ export async function getWeather(place, signal, force = false) {
   if (cache.size >= CACHE_LIMIT && !cache.has(key)) cache.delete(cache.keys().next().value);
   cache.set(key, { at: Date.now(), data });
   return data;
+}
+
+export async function getAirQuality(place, signal, force = false) {
+  const latitude = place?.latitude;
+  const longitude = place?.longitude;
+  if (!Number.isFinite(latitude) || latitude < -90 || latitude > 90 || !Number.isFinite(longitude) || longitude < -180 || longitude > 180) {
+    throw new Error('This location has invalid coordinates. Search for another city.');
+  }
+  if (signal?.aborted) throw new DOMException('The request was cancelled.', 'AbortError');
+  const key = `${latitude},${longitude}`;
+  const cached = airQualityCache.get(key);
+  if (!force && cached && Date.now() - cached.at < 20 * 60 * 1000) {
+    airQualityCache.delete(key);
+    airQualityCache.set(key, cached);
+    return cached.data;
+  }
+  const params = new URLSearchParams({
+    latitude: String(latitude), longitude: String(longitude), timezone: 'auto',
+    current: 'us_aqi,pm2_5',
+    hourly: 'us_aqi,pm2_5',
+  });
+  const data = await fetchJson(`${AIR_QUALITY}?${params}`, signal);
+  if (!data.current || typeof data.timezone !== 'string' || !data.timezone || !Object.hasOwn(data.current, 'us_aqi') || !Object.hasOwn(data.current, 'pm2_5')) {
+    throw new Error('The air quality service returned incomplete data.');
+  }
+  const asNumber = (value) => value != null && Number.isFinite(Number(value)) ? Number(value) : null;
+  const hasHourly = Array.isArray(data.hourly?.time)
+    && data.hourly.time.length > 0
+    && data.hourly.time.every(isHour)
+    && ['us_aqi', 'pm2_5'].every((key) => Array.isArray(data.hourly[key]) && data.hourly[key].length === data.hourly.time.length);
+  const result = {
+    us_aqi: asNumber(data.current.us_aqi),
+    pm2_5: asNumber(data.current.pm2_5),
+    time: typeof data.current.time === 'string' ? data.current.time : null,
+    hourly: hasHourly ? {
+      time: data.hourly.time,
+      us_aqi: data.hourly.us_aqi.map(asNumber),
+      pm2_5: data.hourly.pm2_5.map(asNumber),
+    } : null,
+  };
+  if (signal?.aborted) throw new DOMException('The request was cancelled.', 'AbortError');
+  if (airQualityCache.size >= CACHE_LIMIT && !airQualityCache.has(key)) airQualityCache.delete(airQualityCache.keys().next().value);
+  airQualityCache.set(key, { at: Date.now(), data: result });
+  return result;
 }
