@@ -430,9 +430,7 @@ vercel
 
 `vercel.json` contains a catch-all rewrite that sends all routes to `index.html`, enabling client-side navigation after a hard refresh.
 
-> ⚠️ If your deployed hostname differs from `skycast-weather.vercel.app`, update the absolute URLs in:
-> - `public/sitemap.xml`
-> - The `Sitemap:` line in `public/robots.txt`
+> If your deployed hostname differs from the current SkyCast Workers hostname, update the absolute URLs in `index.html`, the page metadata in `src/pages/`, `scripts/create-route-shells.mjs`, `public/sitemap.xml`, and `public/robots.txt`.
 
 ---
 
