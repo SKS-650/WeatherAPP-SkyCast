@@ -10,13 +10,13 @@ const pages = [
     path: 'forecast',
     title: '7-Day Weather Forecast — SkyCast',
     description: 'Explore the next seven days of weather, including daily temperatures, rain chances, wind, and forecast trends.',
-    url: 'https://skycast-weather.vercel.app/forecast',
+    url: 'https://weatherapp-skycast.shyamkishorsah43.workers.dev/forecast',
   },
   {
     path: 'about',
     title: 'About SkyCast — Weather, made clear',
     description: 'Learn about SkyCast and its live Open-Meteo forecast experience.',
-    url: 'https://skycast-weather.vercel.app/about',
+    url: 'https://weatherapp-skycast.shyamkishorsah43.workers.dev/about',
   },
 ];
 
