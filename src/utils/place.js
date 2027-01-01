@@ -19,3 +19,31 @@ export function samePlace(a, b) {
 export function isPlaceList(value) {
   return Array.isArray(value) && value.every(isValidPlace);
 }
+
+export function readSharedPlace(search = window.location.search) {
+  const params = new URLSearchParams(search);
+  if (params.get('lat') == null || params.get('lon') == null) return null;
+  const latitude = Number(params.get('lat'));
+  const longitude = Number(params.get('lon'));
+  const name = params.get('city')?.trim();
+  if (!name || !Number.isFinite(latitude) || !Number.isFinite(longitude)) return null;
+  const place = {
+    id: `shared-${latitude.toFixed(4)}-${longitude.toFixed(4)}`,
+    name: name.slice(0, 80),
+    country: (params.get('country') || '').trim().slice(0, 80),
+    latitude,
+    longitude,
+    timezone: (params.get('timezone') || '').trim(),
+  };
+  return isValidPlace(place) ? place : null;
+}
+
+export function makePlaceShareUrl(place, origin = window.location.origin) {
+  const url = new URL('/', origin);
+  url.searchParams.set('city', place.name);
+  url.searchParams.set('country', place.country || '');
+  url.searchParams.set('lat', String(place.latitude));
+  url.searchParams.set('lon', String(place.longitude));
+  if (place.timezone) url.searchParams.set('timezone', place.timezone);
+  return url.toString();
+}
