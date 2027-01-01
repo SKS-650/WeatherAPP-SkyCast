@@ -41,8 +41,27 @@ export function getCondition(code, isDay = true) {
   const foggy = [45,48].includes(weatherCode);
   const clear = weatherCode != null && weatherCode <= 1;
   const Icon = clear ? (isDay ? Sun : Moon) : stormy ? CloudLightning : snowy ? CloudSnow : drizzle ? CloudDrizzle : rainy ? CloudRain : foggy ? CloudFog : weatherCode === 2 ? CloudSun : Cloud;
-  const theme = stormy ? 'storm' : snowy ? 'snow' : rainy ? 'rain' : foggy || weatherCode === 3 ? 'cloudy' : clear && !isDay ? 'night' : clear ? 'sunny' : 'partly';
+  const theme = stormy ? 'storm' : snowy ? 'snow' : rainy ? 'rain' : foggy ? 'fog' : weatherCode === 3 ? 'cloudy' : clear && !isDay ? 'night' : clear ? 'sunny' : 'partly';
   return { name, description, Icon, theme };
+}
+
+const minutesOf = (value) => {
+  const match = typeof value === 'string' ? value.match(/T(\d{2}):(\d{2})/) : null;
+  if (!match) return null;
+  const hour = Number(match[1]);
+  const minute = Number(match[2]);
+  return hour < 24 && minute < 60 ? hour * 60 + minute : null;
+};
+
+export function getAtmosphereTheme(theme, currentTime, sunriseTime, sunsetTime) {
+  if (!['sunny', 'partly', 'night'].includes(theme)) return theme;
+  const now = minutesOf(currentTime);
+  const sunrise = minutesOf(sunriseTime);
+  const sunset = minutesOf(sunsetTime);
+  if (now == null) return theme;
+  if (sunrise != null && now >= sunrise - 35 && now <= sunrise + 75) return 'sunrise';
+  if (sunset != null && now >= sunset - 75 && now <= sunset + 20) return 'sunset';
+  return theme;
 }
 
 export const compass = (degrees) => degrees == null || (typeof degrees === 'string' && degrees.trim() === '') || !Number.isFinite(Number(degrees)) ? '—' : ['N','NE','E','SE','S','SW','W','NW'][Math.round(((Number(degrees) % 360) + 360) % 360 / 45) % 8];
