@@ -2,7 +2,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 
 export default function WeatherBackground({ theme = 'partly' }) {
   const drops = theme === 'rain' || theme === 'storm' ? 12 : theme === 'snow' ? 9 : 0;
-  const lights = theme === 'sunny' ? 7 : 0;
+  const lights = ['sunny', 'sunrise', 'sunset'].includes(theme) ? 7 : 0;
   const reduceMotion = useReducedMotion();
   return <AnimatePresence initial={false} mode="sync">
     <motion.div
