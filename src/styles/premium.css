@@ -272,6 +272,12 @@
 .data-note-mark { width: 17px; height: 17px; }
 .footer { min-height: 88px; margin-top: 52px; font-size: 10px; }
 .footer-brand { font-size: 14px; }
+.footer-credits, .footer-signoff { display: flex; flex-direction: column; gap: 6px; }
+.footer-credits { color: var(--text-muted); }
+.footer-credits strong { color: var(--text-soft); font-weight: 600; }
+.footer-signoff { align-items: flex-end; text-align: right; }
+.footer-copyright { color: var(--text-soft); }
+.footer-copy { color: var(--text-muted); }
 
 .state-card { min-height: 128px; padding: 23px; border-radius: 20px; box-shadow: var(--shadow); }
 .state-icon { width: 44px; height: 44px; border-radius: 14px; }
@@ -601,6 +607,11 @@
   .about-hero h1 { max-width: min(100%, 400px); }
 }
 @media (max-width: 560px) {
+  .footer { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 11px 14px; padding-block: 16px; }
+  .footer-brand { grid-column: 1; grid-row: 1; }
+  .footer-signoff { grid-column: 2; grid-row: 1; gap: 4px; max-width: 55vw; }
+  .footer-credits { grid-column: 1 / -1; grid-row: 2; gap: 5px; }
+  .footer-copyright { max-width: 210px; font-size: 9px; }
   .page-intro > div { min-width: 0; max-width: 100%; }
   .page-intro h1, .page-intro p { max-width: 100%; overflow-wrap: anywhere; }
   .intro-location { max-width: 100%; flex-wrap: wrap; }
