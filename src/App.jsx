@@ -5,6 +5,7 @@ import { useWeather } from './context/WeatherContext';
 import Navbar from './components/layout/Navbar';
 import Footer from './components/layout/Footer';
 import { LoadingState } from './components/ui/States';
+import { getAtmosphereTheme, getCondition } from './utils/weatherCodes';
 
 const Home = lazy(() => import('./pages/Home'));
 const Forecast = lazy(() => import('./pages/Forecast'));
@@ -12,11 +13,16 @@ const About = lazy(() => import('./pages/About'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
 export default function App() {
-  const { theme } = useWeather();
+  const { theme, weather } = useWeather();
   const location = useLocation();
   const reduceMotion = useReducedMotion();
   useEffect(() => { window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' }); }, [location.pathname, reduceMotion]);
-  return <div className="app-shell" data-theme={theme}>
+  useEffect(() => {
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'light' ? '#f5f8fc' : '#0b1424');
+  }, [theme]);
+  const condition = weather ? getCondition(weather.current.weather_code, weather.current.is_day == null ? true : Boolean(weather.current.is_day)) : null;
+  const atmosphere = condition ? getAtmosphereTheme(condition.theme, weather.current.time, weather.daily.sunrise[0], weather.daily.sunset[0]) : 'partly';
+  return <div className="app-shell" data-theme={theme} data-weather={atmosphere}>
     <a className="skip-link" href="#main-content">Skip to content</a>
     <Navbar />
     <main className="main-content" id="main-content" tabIndex={-1}>
