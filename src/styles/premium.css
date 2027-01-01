@@ -270,14 +270,25 @@
 .text-link { margin-top: 13px; font-size: 11px; }
 .data-note { gap: 9px; margin-top: 27px; font-size: 10px; }
 .data-note-mark { width: 17px; height: 17px; }
-.footer { min-height: 88px; margin-top: 52px; font-size: 10px; }
-.footer-brand { font-size: 14px; }
-.footer-credits, .footer-signoff { display: flex; flex-direction: column; gap: 6px; }
-.footer-credits { color: var(--text-muted); }
-.footer-credits strong { color: var(--text-soft); font-weight: 600; }
-.footer-signoff { align-items: flex-end; text-align: right; }
+.footer { display: block; min-height: 0; margin-top: 52px; padding: 28px 0 16px; font-size: 11px; }
+.footer-main { display: grid; grid-template-columns: minmax(210px, 1.65fr) repeat(3, minmax(120px, 1fr)); align-items: start; gap: 30px; }
+.footer-brand-block { max-width: 300px; }
+.footer-brand { min-height: 44px; gap: 9px; font-size: 18px; letter-spacing: -.6px; }
+.footer-brand svg { width: 23px; height: 23px; }
+.footer-brand-dot { color: var(--weather-accent); }
+.footer-tagline { margin: 11px 0 4px; color: var(--text-soft); font: 600 12px var(--font-display); }
+.footer-description { max-width: 265px; margin: 0; color: var(--text-muted); font-size: 11px; line-height: 1.65; }
+.footer-section { display: flex; min-width: 0; flex-direction: column; align-items: flex-start; gap: 8px; padding-top: 7px; }
+.footer-section h2 { margin: 0 0 4px; color: var(--text-muted); font-size: 10px; font-weight: 700; letter-spacing: 1.25px; text-transform: uppercase; }
+.footer-section a { min-height: 30px; align-items: center; font-size: 11px; }
+.footer-section p { margin: 3px 0 0; color: var(--text-muted); font-size: 10px; line-height: 1.55; }
+.footer-creator strong { color: var(--text); font: 650 13px var(--font-display); }
+.footer-bottom { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: center; gap: 14px; margin-top: 27px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--text-muted); font-size: 10px; }
 .footer-copyright { color: var(--text-soft); }
-.footer-copy { color: var(--text-muted); }
+.footer-copy { justify-self: center; color: var(--text-muted); }
+.footer-copy span { color: var(--weather-accent); }
+.footer-top { min-height: 36px; align-items: center; gap: 6px; color: var(--text-soft); }
+.footer-top:hover { color: var(--weather-accent); }
 
 .state-card { min-height: 128px; padding: 23px; border-radius: 20px; box-shadow: var(--shadow); }
 .state-icon { width: 44px; height: 44px; border-radius: 14px; }
@@ -592,6 +603,11 @@
   .condition-lockup span { max-width: 100px; font-size: 9px; }
 }
 @media (max-width: 900px) {
+  .footer-main { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 34px; }
+  .footer-brand-block { grid-column: 1 / -1; }
+  .footer-bottom { grid-template-columns: minmax(0, 1fr) auto; }
+  .footer-copy { justify-self: end; }
+  .footer-top { grid-column: 2; grid-row: 1; }
   .forecast-highlights { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .about-hero { min-height: 360px; padding-inline: 6%; }
   .about-hero > *:not(.about-orbit) { position: relative; z-index: 1; }
@@ -607,11 +623,17 @@
   .about-hero h1 { max-width: min(100%, 400px); }
 }
 @media (max-width: 560px) {
-  .footer { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 11px 14px; padding-block: 16px; }
-  .footer-brand { grid-column: 1; grid-row: 1; }
-  .footer-signoff { grid-column: 2; grid-row: 1; gap: 4px; max-width: 55vw; }
-  .footer-credits { grid-column: 1 / -1; grid-row: 2; gap: 5px; }
-  .footer-copyright { max-width: 210px; font-size: 9px; }
+  .footer { margin-top: 37px; padding-top: 23px; }
+  .footer-main { gap: 22px 18px; }
+  .footer-section { gap: 7px; }
+  .footer-section h2 { font-size: 9px; letter-spacing: 1px; }
+  .footer-section a { min-height: 34px; font-size: 10px; }
+  .footer-creator { grid-column: 1 / -1; }
+  .footer-bottom { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; margin-top: 20px; font-size: 9px; }
+  .footer-copyright { grid-column: 1 / -1; grid-row: 1; }
+  .footer-copy { grid-column: 1; grid-row: 2; justify-self: start; }
+  .footer-top { grid-column: 2; grid-row: 2; }
+  .footer-description { max-width: 310px; }
   .page-intro > div { min-width: 0; max-width: 100%; }
   .page-intro h1, .page-intro p { max-width: 100%; overflow-wrap: anywhere; }
   .intro-location { max-width: 100%; flex-wrap: wrap; }
